@@ -15,10 +15,10 @@ const schema=z.object({key:z.string().min(8).max(80),website:z.string().max(0).o
   lines:z.array(z.object({id:z.string(),qty:z.number()})).min(1).max(10)});
 export async function POST(req:Request){
   const ip=req.headers.get("x-forwarded-for")?.split(",")[0]??"x"; const now=Date.now();
-  const recent=(hits.get(ip)??[]).filter(t=>now-t<600000); if(recent.length>=5) return NextResponse.json({error:"Too many orders. Please WhatsApp us."},{status:429});
+  const recent=(hits.get(ip)??[]).filter(t=>now-t<600000); if(recent.length>=10) return NextResponse.json({error:"Too many orders. Please WhatsApp us."},{status:429});
   const parsed=schema.safeParse(await req.json().catch(()=>null));
   if(!parsed.success) return NextResponse.json({error:"Please check your details.",fields:parsed.error.flatten().fieldErrors},{status:400});
-  const d=parsed.data; hits.set(ip,[...recent,now]); // only valid submissions count toward the limit
+  const d=parsed.data;
   let priced; try{priced=priceOrder(d.lines);}catch(e:any){return NextResponse.json({error:e.message},{status:400});}
   let db; try{db=serverDb();}catch(e){
     console.error("[orders] backend unavailable:",e instanceof ConfigError?`missing env vars: ${e.missing.join(", ")}`:String(e));
@@ -35,6 +35,7 @@ export async function POST(req:Request){
   if(ins.error?.code==="23505"){const ex=await db.from("orders").select("ref").eq("idempotency_key",d.key).maybeSingle(); if(ex.data) return NextResponse.json({ref:ex.data.ref});} // double-click race
   if(ins.error) console.error("[orders] insert failed:",ins.error.code,ins.error.message,ins.error.hint,ins.error.code==="42501"?"(permission denied: SUPABASE_SERVICE_ROLE_KEY is probably the anon key)":"");  // no customer data logged
   if(ins.error) return NextResponse.json({error:"We could not save your order. Nothing was placed. Please try again or WhatsApp us."},{status:500});
+  hits.set(ip,[...recent,now]); // only saved orders count toward the limit (mobile networks share IPs)
   const n=await notify({ref,name:d.name,phone:d.phone,email:d.email,city:d.city,area:d.area,address:d.address,items:priced.items,subtotal:priced.subtotal,delivery:priced.delivery,total:priced.total,type:priced.type});
   await db.from("orders").update({email_status:n.email,whatsapp_status:n.wa,notify_error:n.err}).eq("ref",ref);
   return NextResponse.json({ref});
