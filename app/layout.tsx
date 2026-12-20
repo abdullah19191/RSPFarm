@@ -7,7 +7,7 @@ export default function RootLayout({children}:{children:React.ReactNode}){return
 <html lang="en" className={`${display.variable} ${body.variable}`}><body className="font-body"><CartProvider><Header/><main>{children}</main>
 <footer className="mt-24 bg-forest text-cream"><div className="mx-auto max-w-6xl px-4 pt-12 pb-28 grid gap-8 md:grid-cols-3">
  <div><p className="font-display text-2xl">R&amp;S Poultry Family Farm</p><p className="mt-2 text-cream/80">Freshness from Our Farm to Your Family.</p></div>
- <nav className="grid gap-2 text-sm"><Link href="/shop">Shop</Link><Link href="/shop#subscriptions">Subscription Plans</Link><Link href="/#faq">FAQs</Link></nav>
+ <nav className="grid gap-2 text-sm"><Link href="/shop">Shop</Link><Link href="/subscriptions">Subscription Plans</Link><Link href="/#faq">FAQs</Link></nav>
  <p className="text-sm">WhatsApp: <a className="underline" href={waLink()}>+92 331 4497788</a></p></div></footer>
 <a href={waLink()} aria-label="Chat on WhatsApp" className="fixed bottom-4 right-4 z-50 rounded-full bg-[#25D366] text-white px-5 py-3 shadow-lg text-sm font-semibold">WhatsApp</a>
 <Reveal/><FloatingCart/></CartProvider></body></html>);}

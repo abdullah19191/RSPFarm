@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link"; import { useCart } from "./CartProvider";
-const nav=[["/","Home"],["/shop","Shop"],["/shop#subscriptions","Subscription Plans"],["/#farm","Our Farm"],["/#contact","Contact"]];
+const nav=[["/","Home"],["/shop","Shop"],["/subscriptions","Subscription Plans"],["/#farm","Our Farm"],["/#contact","Contact"]];
 export default function Header(){const {count}=useCart();return(
 <header className="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b border-beige">
  <div className="mx-auto max-w-6xl flex items-center justify-between px-4 h-16">
