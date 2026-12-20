@@ -1,13 +1,18 @@
 export type Product = { id:string; slug:string; name:string; category:"eggs"|"subscription"; description:string;
-  priceRs:number|null; eggs?:number; freeDelivery?:boolean; image:string; active:boolean; };
+  priceRs:number|null; badge?:string; sub?:string; eggs?:number; freeDelivery?:boolean; image:string; active:boolean; };
 export const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "923314497788";
 export const waLink = (t="Assalam o Alaikum, I would like to order from R&S Poultry Family Farm.") => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
+// Weekly delivery days: ONE setting. Set NEXT_PUBLIC_DELIVERY_DAYS to the days you really deliver, e.g. "Tuesday,Friday".
+// Empty = weekly plans ask the customer to contact you on WhatsApp (no days are assumed).
+const WEEK=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+export const DELIVERY_DAYS:string[]=Array.from(new Set((process.env.NEXT_PUBLIC_DELIVERY_DAYS||"").split(",").map(x=>x.trim().toLowerCase())
+ .map(x=>WEEK.find(d=>d.toLowerCase()===x||d.slice(0,3).toLowerCase()===x)).filter(Boolean))) as string[];
 // Source of truth for prices. The server recalculates every order from here, never from the browser.
 // The 15-egg tray is left out until its price is confirmed.
 export const PRODUCTS: Product[] = [
- {id:"egg-6",slug:"6-desi-golden-misri-eggs",name:"6 Desi Golden Misri Eggs",category:"eggs",priceRs:599,image:"/images/pack-6.png",active:true,description:"Freshly collected Desi Golden Misri eggs from R&S Poultry Family Farm."},
- {id:"egg-12",slug:"12-desi-golden-misri-eggs",name:"12 Desi Golden Misri Eggs",category:"eggs",priceRs:1149,image:"/images/pack-12.png",active:true,description:"Enjoy a larger pack of freshly collected Desi Golden Misri eggs from our farm."},
- {id:"egg-30",slug:"30-egg-tray",name:"30-Egg Tray (2.5 dozen)",category:"eggs",priceRs:2199,image:"/images/trays.png",active:true,description:"A full tray of 30 freshly collected Desi Golden Misri eggs (2.5 dozen)."},
+ {id:"egg-6",slug:"6-desi-golden-misri-eggs",name:"6 Desi Eggs",category:"eggs",priceRs:599,badge:"Try us first",sub:"Half dozen · Rs 100 per egg",image:"/images/pack-6.png",active:true,description:"Freshly collected Desi Golden Misri eggs from R&S Poultry Family Farm."},
+ {id:"egg-12",slug:"12-desi-golden-misri-eggs",name:"12 Desi Eggs",category:"eggs",priceRs:1149,badge:"Most popular",sub:"1 dozen · Rs 96 per egg",image:"/images/pack-12.png",active:true,description:"Enjoy a larger pack of freshly collected Desi Golden Misri eggs from our farm."},
+ {id:"egg-30",slug:"30-egg-tray",name:"30 Desi Eggs Tray",category:"eggs",priceRs:2199,badge:"Best value",sub:"2.5 dozen · Rs 73 per egg",image:"/images/trays.png",active:true,description:"A full tray of 30 freshly collected Desi Golden Misri eggs (2.5 dozen)."},
  {id:"plan-dozen",slug:"weekly-dozen",name:"Weekly Dozen",category:"subscription",eggs:12,priceRs:1149,freeDelivery:true,image:"/images/pack-12.png",active:true,description:"12 eggs every week with free delivery. Pay cash at each delivery. No automatic billing."},
  {id:"plan-tray",slug:"weekly-tray",name:"Weekly Tray",category:"subscription",eggs:30,priceRs:2199,image:"/images/trays.png",active:true,description:"30 eggs every week. Delivery charges apply depending on your area. Pay cash at each delivery. No automatic billing."},
 ];

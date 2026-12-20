@@ -3,7 +3,7 @@ import Link from "next/link"; import { useCart } from "./CartProvider";
 const nav=[["/","Home"],["/shop","Shop"],["/subscriptions","Subscription Plans"],["/#farm","Our Farm"],["/#contact","Contact"]];
 export default function Header(){const {count}=useCart();return(
 <header className="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b border-beige">
- <div className="mx-auto max-w-6xl flex items-center justify-between px-4 h-16">
+ <div className="mx-auto max-w-6xl flex items-center justify-between px-4 h-14 md:h-16">
   <Link href="/" className="font-display text-xl text-forest leading-none">R&amp;S Poultry<span className="block text-[11px] tracking-wide text-gold font-body">Family Farm</span></Link>
   <nav className="hidden md:flex gap-6 text-sm">{nav.map(([h,l])=><Link key={l} href={h} className="hover:text-forest">{l}</Link>)}</nav>
   <div className="flex items-center gap-2">

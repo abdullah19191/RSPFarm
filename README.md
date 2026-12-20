@@ -11,6 +11,7 @@ WhatsApp note: business-initiated Cloud API messages require an approved templat
 Open `/api/health` on your deployed site: it shows which env vars exist (true/false), whether the service key is really a service key, and whether the `orders` table is reachable. Server logs (Vercel > Logs) print `[orders] ...` lines with the failing step.
 Banners: edit `lib/hero.ts` (`approved:true`) to show the two supplied banners once you approve the claims they contain.
 
-## Checkout setup (required for orders to save)
-Vercel > Settings > Environment Variables: `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (the service_role/secret key, not the anon key). Run `supabase/schema.sql` in the Supabase SQL editor, then redeploy. Open `/api/health` to confirm `"database":"ok"`.
-Tests: `npx tsx tests/logic.test.ts`. `tests/mock-supabase.js` is a local stand-in for Supabase used only for development testing.
+## Ordering (no database)
+Orders are validated and priced on the server, then sent by WhatsApp (prefilled link; the customer presses Send) or by email (Resend). Nothing is stored; Supabase is not used (`supabase/` is left for reference only).
+Set in Vercel: `RESEND_API_KEY`, `BUSINESS_EMAIL`, `EMAIL_FROM`, `NEXT_PUBLIC_DELIVERY_DAYS` (then redeploy). Open `/api/health` to see what is configured.
+Tests: `npx tsx tests/logic.test.ts`; `tests/mock-resend.js` is a local stand-in for Resend used only in development.
