@@ -1,4 +1,4 @@
-import Link from "next/link"; import ProductCard from "@/components/ProductCard"; import CompactPackCard from "@/components/CompactPackCard"; import { PRODUCTS } from "@/lib/catalog"; export const metadata={title:"Shop"};
+import Link from "next/link"; import WhyDifferent from "@/components/WhyDifferent"; import ProductCard from "@/components/ProductCard"; import CompactPackCard from "@/components/CompactPackCard"; import { PRODUCTS } from "@/lib/catalog"; export const metadata={title:"Shop"};
 const chips=["Free-roaming desi hens","No antibiotics or hormones","Collected daily","Cash on Delivery","Karachi delivery"];
 const packs=["egg-12","egg-6","egg-30"].map(id=>PRODUCTS.find(p=>p.id===id)!);
 export default function Shop(){return(<div className="mx-auto max-w-6xl px-4 pb-10 pt-3 md:py-10">
@@ -10,4 +10,4 @@ export default function Shop(){return(<div className="mx-auto max-w-6xl px-4 pb-
   <div className="mt-6 hidden gap-6 md:grid md:grid-cols-3">{packs.map(p=><ProductCard key={p.id} p={p}/>)}</div></section>
  <section className="mt-10"><h2 className="font-display text-xl text-forest md:text-3xl">Weekly home plans</h2><p className="mt-1 text-sm text-ink/80 md:text-base">Fresh eggs on a fixed day every week. Pay cash at each delivery. No automatic billing.</p>
   <Link href="/subscriptions" className="mt-3 inline-block rounded-full bg-forest px-6 py-3 text-cream">See Subscription Plans</Link></section>
- <p className="mt-8 text-sm text-ink/70">We deliver in Karachi only. Delivery charges depend on your area and are confirmed on WhatsApp before dispatch.</p></div>);}
+ <p className="mt-8 text-sm text-ink/70">We deliver in Karachi only. Delivery charges depend on your area and are confirmed on WhatsApp before dispatch.</p><WhyDifferent/></div>);}
