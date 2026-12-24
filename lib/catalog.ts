@@ -1,6 +1,8 @@
 export type Product = { id:string; slug:string; name:string; category:"eggs"|"subscription"; description:string;
   priceRs:number|null; badge?:string; sub?:string; eggs?:number; freeDelivery?:boolean; image:string; active:boolean; };
 export const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "923314497788";
+// Flat delivery charge for every Karachi order (Weekly Dozen keeps its free delivery). Shown at checkout and added to the total.
+export const DELIVERY_FEE_RS = Number(process.env.NEXT_PUBLIC_DELIVERY_FEE_RS) > 0 ? Number(process.env.NEXT_PUBLIC_DELIVERY_FEE_RS) : 200;
 export const waLink = (t="Assalam o Alaikum, I would like to order from R&S Poultry Family Farm.") => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 // Weekly delivery days: ONE setting. Set NEXT_PUBLIC_DELIVERY_DAYS to the days you really deliver, e.g. "Tuesday,Friday".
 // Empty = weekly plans ask the customer to contact you on WhatsApp (no days are assumed).
@@ -14,7 +16,7 @@ export const PRODUCTS: Product[] = [
  {id:"egg-12",slug:"12-desi-golden-misri-eggs",name:"12 Desi Eggs",category:"eggs",priceRs:1149,badge:"Most popular",sub:"1 dozen · Rs 96 per egg",image:"/images/pack-12.png",active:true,description:"Enjoy a larger pack of freshly collected Desi Golden Misri eggs from our farm."},
  {id:"egg-30",slug:"30-egg-tray",name:"30 Desi Eggs Tray",category:"eggs",priceRs:2199,badge:"Best value",sub:"2.5 dozen · Rs 73 per egg",image:"/images/trays.png",active:true,description:"A full tray of 30 freshly collected Desi Golden Misri eggs (2.5 dozen)."},
  {id:"plan-dozen",slug:"weekly-dozen",name:"Weekly Dozen",category:"subscription",eggs:12,priceRs:1149,freeDelivery:true,image:"/images/pack-12.png",active:true,description:"12 eggs every week with free delivery. Pay cash at each delivery. No automatic billing."},
- {id:"plan-tray",slug:"weekly-tray",name:"Weekly Tray",category:"subscription",eggs:30,priceRs:2199,image:"/images/trays.png",active:true,description:"30 eggs every week. Delivery charges apply depending on your area. Pay cash at each delivery. No automatic billing."},
+ {id:"plan-tray",slug:"weekly-tray",name:"Weekly Tray",category:"subscription",eggs:30,priceRs:2199,image:"/images/trays.png",active:true,description:"30 eggs every week. Delivery Rs. 200 per delivery. Pay cash at each delivery. No automatic billing."},
 ];
 export const purchasable = (p:Product)=> p.active && p.priceRs!==null;
 export const rs = (n:number)=>"Rs. "+n.toLocaleString("en-PK");

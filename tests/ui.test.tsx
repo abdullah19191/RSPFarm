@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest"; import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import CartProvider from "@/components/CartProvider"; import Header from "@/components/Header"; import BottomBar from "@/components/BottomBar"; import WhyDifferent from "@/components/WhyDifferent";
+import CartProvider, { useCart } from "@/components/CartProvider"; import Header from "@/components/Header"; import BottomBar from "@/components/BottomBar"; import WhyDifferent from "@/components/WhyDifferent";
 import Checkout from "@/app/checkout/page"; import Sent from "@/app/order-sent/page";
 const g=globalThis as any; const cart=(l:any[])=>localStorage.setItem("rs-cart",JSON.stringify(l)); const app=(ui:any)=><CartProvider>{ui}</CartProvider>;
 const nbsp=(s:string|null)=>(s||"").replace(/\u00a0/g," ");
@@ -26,13 +26,13 @@ describe("Issue 4: why our eggs are different",()=>{it("shows the six owner-conf
 describe("Issues 1 and 5: checkout",()=>{
  const fill=(c:HTMLElement)=>{const set=(n:string,v:string)=>fireEvent.change(c.querySelector(`[name=${n}]`)!,{target:{value:v}}); set("name","Test Customer");set("phone","0300 1234567");set("area","Clifton");set("address","Test address, Clifton Block 5");};
  it("one WhatsApp button, exact label and help text, no email option",async()=>{cart([{id:"egg-12",qty:1},{id:"egg-6",qty:2}]); const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout");
-  const subs=container.querySelectorAll("button[type=submit]"); expect(subs.length).toBe(1); expect(nbsp(subs[0].textContent)).toBe("Place order on WhatsApp · Rs. 2,347");
+  const subs=container.querySelectorAll("button[type=submit]"); expect(subs.length).toBe(1); expect(nbsp(subs[0].textContent)).toBe("Place order on WhatsApp · Rs. 2,547");
   expect(subs[0].querySelector("span")!.className).toContain("md:hidden"); expect(screen.getByText("WhatsApp opens with your order ready. Press Send to place it.")).toBeTruthy(); expect(document.body.textContent).not.toMatch(/by email|emailed/i);
   expect(screen.getByText("Cash on Delivery")).toBeTruthy();});
  it("mobile summary sits above the form, collapsible, total visible; desktop aside kept",async()=>{cart([{id:"egg-12",qty:1},{id:"egg-6",qty:2}]); const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout");
-  const d=container.querySelector("details")!; const sum=d.querySelector("summary")!; expect(d.className).toContain("md:hidden"); expect(nbsp(sum.textContent)).toContain("Order summary (3 items)"); expect(nbsp(sum.textContent)).toContain("Rs. 2,347");
+  const d=container.querySelector("details")!; const sum=d.querySelector("summary")!; expect(d.className).toContain("md:hidden"); expect(nbsp(sum.textContent)).toContain("Order summary (3 items)"); expect(nbsp(sum.textContent)).toContain("Rs. 2,547");
   expect(d.compareDocumentPosition(container.querySelector("input[name=name]")!)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(d.textContent).toContain("6 Desi Eggs × 2"); expect(d.textContent).toContain("Rs. 1,198"); expect(d.textContent).toContain("Subtotal"); expect(d.textContent).toContain("Confirmed on WhatsApp");
+  expect(d.textContent).toContain("6 Desi Eggs × 2"); expect(d.textContent).toContain("Rs. 1,198"); expect(d.textContent).toContain("Subtotal"); expect(nbsp(d.textContent)).toContain("DeliveryRs. 200"); expect(nbsp(d.textContent)).toContain("TotalRs. 2,547");
   const al=container.querySelector("aside")!.classList; expect(al.contains("hidden")&&al.contains("md:block")).toBe(true);});
  it("ordinary order: no delivery-day buttons, no day sent, cart kept, goes to order-sent",async()=>{cart([{id:"egg-30",qty:1}]); const f=vi.fn().mockResolvedValue({ok:true,json:async()=>({ref:"RS-T",waUrl:"https://wa.me/923314497788?text=x",message:"m",total:2199,delivery:null})}); vi.stubGlobal("fetch",f);
   const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout"); expect(screen.queryByText("Tuesday")).toBeNull(); fill(container); fireEvent.submit(container.querySelector("form")!);
@@ -53,4 +53,25 @@ describe("Issue 1: order-sent page",()=>{
   render(app(<Sent/>)); expect(await screen.findByText(/One last step/)).toBeTruthy(); expect(screen.getByText(/isn't placed until you press Send/)).toBeTruthy(); expect(screen.getByText("Open WhatsApp").getAttribute("href")).toBe(order.waUrl);
   expect(screen.getByText("Copy order message")).toBeTruthy(); expect(screen.getByText("+92 331 4497788")).toBeTruthy(); expect(document.body.textContent).not.toMatch(/email/i); expect(JSON.parse(localStorage.getItem("rs-cart")!).length).toBe(1);
   fireEvent.click(screen.getByText("I've sent my order")); await waitFor(()=>expect(JSON.parse(localStorage.getItem("rs-cart")!)).toEqual([]));});
+});
+describe("Delivery Rs 200 shown before WhatsApp",()=>{
+ it("checkout shows Rs. 200 delivery and the final total on the mobile summary and desktop aside",async()=>{cart([{id:"egg-12",qty:1},{id:"egg-6",qty:1}]); const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout");
+  const t=nbsp(container.textContent); expect(t).toContain("Delivery"); expect(t).toContain("Rs. 200"); expect(t).toContain("Rs. 1,948"); expect(t).not.toMatch(/depends on your area|before delivery/i);
+  expect(nbsp(container.querySelector("aside")!.textContent)).toContain("TotalRs. 1,948");});
+ it("Weekly Dozen alone keeps free delivery",async()=>{cart([{id:"plan-dozen",qty:1}]); const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout"); expect(nbsp(container.querySelector("aside")!.textContent)).toContain("DeliveryFree");});
+});
+describe("Visitor tracking events",()=>{
+ const fbq=()=>{const f=vi.fn(); (window as any).fbq=f; return f;};
+ it("add to cart sends AddToCart with product and value",async()=>{const f=fbq(); let api:any; const Grab=()=>{api=useCart(); return null;};
+  render(<CartProvider><Grab/></CartProvider>); await waitFor(()=>expect(api.ready).toBe(true)); api.add("egg-12",2);
+  expect(f).toHaveBeenCalledWith("track","AddToCart",expect.objectContaining({content_ids:["egg-12"],value:2298,currency:"PKR"}),undefined); delete (window as any).fbq;});
+ it("checkout sends InitiateCheckout once and Purchase with the order ref when WhatsApp is prepared",async()=>{const f=fbq(); cart([{id:"egg-12",qty:1},{id:"egg-6",qty:1}]);
+  vi.stubGlobal("fetch",vi.fn().mockResolvedValue({ok:true,json:async()=>({ref:"RS-X",waUrl:"u",message:"m",total:1948,delivery:200})}));
+  const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout");
+  await waitFor(()=>expect(f).toHaveBeenCalledWith("track","InitiateCheckout",expect.objectContaining({value:1948,num_items:2}),undefined));
+  const set=(n:string,v:string)=>fireEvent.change(container.querySelector(`[name=${n}]`)!,{target:{value:v}}); set("name","Test Customer");set("phone","0300 1234567");set("area","Clifton");set("address","Test address, Clifton Block 5");
+  fireEvent.submit(container.querySelector("form")!); await waitFor(()=>expect(g.__pushed).toBe("/order-sent"));
+  expect(f).toHaveBeenCalledWith("track","Purchase",expect.objectContaining({value:1948,order_id:"RS-X",currency:"PKR"}),{eventID:"RS-X"});
+  expect(f.mock.calls.filter((c:any)=>c[1]==="InitiateCheckout").length).toBe(1); delete (window as any).fbq;});
+ it("no tracking scripts or errors when nothing is set up",async()=>{cart([{id:"egg-6",qty:1}]); delete (window as any).fbq; render(app(<Checkout/>)); expect(await screen.findByText("Checkout")).toBeTruthy();});
 });

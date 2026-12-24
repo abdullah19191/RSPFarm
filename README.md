@@ -14,3 +14,12 @@ Banners: edit `lib/hero.ts` (`approved:true`) to show the two supplied banners o
 ## Ordering (WhatsApp only, no database)
 Orders are validated and priced on the server, then the customer opens a prefilled WhatsApp message to +92 331 4497788 and presses Send. Nothing is stored. Set `NEXT_PUBLIC_DELIVERY_DAYS` in Vercel (then redeploy) to the days you deliver weekly plans.
 Tests: `npx tsx tests/logic.test.ts` (pricing/messages) and `npm run test:ui` (component tests).
+
+## Delivery charge
+Every order shows a flat Rs. 200 delivery at cart and checkout, and the WhatsApp message carries `Delivery: Rs. 200` and the final total. The Weekly Dozen plan on its own keeps free delivery. Change the amount with `NEXT_PUBLIC_DELIVERY_FEE_RS` (then redeploy).
+
+## Visitor tracking
+- **Meta Pixel** (`NEXT_PUBLIC_META_PIXEL_ID`): PageView, ViewContent (product page), AddToCart, InitiateCheckout (checkout opened), Purchase (order prepared and WhatsApp opened, with the order ref; the customer still has to press Send), OrderSentConfirmed (customer tapped "I've sent my order"), Contact (any WhatsApp button). See them in Meta Events Manager.
+- **Microsoft Clarity** (`NEXT_PUBLIC_CLARITY_ID`): session recordings and heatmaps, with the same events tagged so you can filter recordings (e.g. sessions with AddToCart but no Purchase).
+- **Vercel Web Analytics**: turn on in Vercel > project > Analytics. Visitors, pages, referrers, devices.
+Base code is in `app/layout.tsx`; events are in `lib/track.ts`.

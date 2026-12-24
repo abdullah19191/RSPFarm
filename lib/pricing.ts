@@ -1,8 +1,8 @@
-import { byId, purchasable } from "./catalog";
+import { byId, purchasable, DELIVERY_FEE_RS } from "./catalog";
 export type Line = { id:string; qty:number };
-export function deliveryFor(ids:string[]){
+export function deliveryFor(ids:string[]):number{
   if(ids.length&&ids.every(i=>byId(i)?.freeDelivery)) return 0; // Weekly Dozen only: free delivery
-  const fee=process.env.DELIVERY_FEE_RS?Number(process.env.DELIVERY_FEE_RS):NaN; return Number.isNaN(fee)?null:fee; // null = confirmed on WhatsApp
+  return DELIVERY_FEE_RS; // flat Rs 200 everywhere in Karachi
 }
 export function priceOrder(lines:Line[]){
   const items=[]; const seen=new Set<string>(); let subtotal=0, subs=0, once=0;
