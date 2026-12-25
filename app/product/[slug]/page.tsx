@@ -4,7 +4,7 @@ export const generateStaticParams=()=>PRODUCTS.map(p=>({slug:p.slug}));
 export function generateMetadata({params}:{params:{slug:string}}){const p=bySlug(params.slug);return{title:p?.name}}
 export default function Page({params}:{params:{slug:string}}){const p=bySlug(params.slug); if(!p) notFound();
  const sub=p.category==="subscription";
- return(<div className="mx-auto max-w-6xl px-4 py-10"><div className="grid gap-10 md:grid-cols-2">
+ return(<div data-clarity-unmask="true" className="mx-auto max-w-6xl px-4 py-10"><div className="grid gap-10 md:grid-cols-2">
   <div className="relative aspect-square rounded-2xl overflow-hidden bg-white"><Image src={p.image} alt={p.name} fill priority className="object-cover"/></div>
   <div><p className="text-sm font-semibold text-gold">{sub?"Weekly plan":"One-time purchase"}</p><h1 className="font-display text-3xl text-forest mt-1">{p.name}</h1>
    {sub&&<p className="font-display text-5xl mt-3">{p.eggs} eggs <span className="text-lg font-body">per week</span></p>}

@@ -2,7 +2,7 @@
 import Link from "next/link"; import Image from "next/image"; import { useState } from "react";
 import { Product, purchasable, rs } from "@/lib/catalog"; import { useCart } from "./CartProvider";
 export default function ProductCard({p}:{p:Product}){const {add}=useCart(); const ok=purchasable(p); const [added,setAdded]=useState(false);
- return(<article className="flex flex-col rounded-2xl bg-white border border-beige overflow-hidden">
+ return(<article data-clarity-unmask="true" className="flex flex-col rounded-2xl bg-white border border-beige overflow-hidden">
   <Link href={`/product/${p.slug}`} className="relative aspect-square bg-white overflow-hidden"><Image src={p.image} alt={p.name} fill sizes="(min-width:768px) 33vw,100vw" className="object-cover"/></Link>
   <div className="p-5 flex flex-col gap-2 flex-1">
    {p.eggs&&<p className="font-display text-3xl text-forest">{p.eggs} eggs <span className="text-base text-ink/70 font-body">per week</span></p>}

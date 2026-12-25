@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server"; import { z } from "zod";
-import { priceOrder } from "@/lib/pricing"; import { normalizePk } from "@/lib/phone"; import { DELIVERY_DAYS, WA, waLink } from "@/lib/catalog"; import { buildOrder } from "@/lib/orderMessage";
+import { priceOrder } from "@/lib/pricing"; import { normalizePk } from "@/lib/phone"; import { DELIVERY_DAYS, WA, waLink } from "@/lib/catalog"; import { buildOrder } from "@/lib/orderMessage"; import { notifyOrder } from "@/lib/notify";
 export const runtime="nodejs";
-// All orders go through WhatsApp. The server validates and prices the cart, builds the message and the wa.me link. Nothing is stored or sent from here.
+// All orders go through WhatsApp. The server validates and prices the cart, builds the message and the wa.me link,
+// and (when ORDER_WEBHOOK_URL is set) saves the order to the owner's Google Sheet and emails the owner before the customer reaches WhatsApp.
 const clean=(s:string)=>s.replace(/[<>]/g,"").trim(); const MOB="Enter a mobile number like 0300 1234567";
 const phone=z.string().transform(v=>normalizePk(v)).refine(v=>v!==null,MOB).transform(v=>v as string);
 const optPhone=z.string().optional().default("").transform(v=>v.trim()===""?"":normalizePk(v)).refine(v=>v!==null,MOB).transform(v=>v as string);
@@ -22,5 +23,10 @@ export async function POST(req:Request){
  const ref=`RS-${new Date().toISOString().slice(2,10).replace(/-/g,"")}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
  const {text}=buildOrder({ref,name:d.name,phone:d.phone,whatsapp:d.whatsapp||d.phone,email:d.email||undefined,area:d.area,address:d.address,landmark:d.landmark,instructions:d.instructions,
   deliveryDay:hasPlan?d.deliveryDay:undefined,items:priced.items,subtotal:priced.subtotal,delivery:priced.delivery,total:priced.total});
- return NextResponse.json({ref,channel:"whatsapp",subtotal:priced.subtotal,delivery:priced.delivery,total:priced.total,message:text,waUrl:`https://wa.me/${WA}?text=${encodeURIComponent(text)}`});
+ const waUrl=`https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+ await notifyOrder({ref,createdAt:new Date().toLocaleString("en-PK",{timeZone:"Asia/Karachi"}),type:hasPlan?"Weekly plan":"One-time order",
+  name:d.name,phone:d.phone,whatsapp:d.whatsapp||d.phone,email:d.email||undefined,area:d.area,address:d.address,landmark:d.landmark,instructions:d.instructions,
+  deliveryDay:hasPlan?d.deliveryDay:undefined,items:priced.items.map(i=>`${i.name} x ${i.qty} = Rs. ${i.line_rs.toLocaleString("en-PK")}`).join("\n"),
+  subtotal:priced.subtotal,delivery:priced.delivery,total:priced.total,message:text,waUrl});
+ return NextResponse.json({ref,channel:"whatsapp",subtotal:priced.subtotal,delivery:priced.delivery,total:priced.total,message:text,waUrl});
 }

@@ -2,7 +2,7 @@
 import Link from "next/link"; import Image from "next/image"; import { useState } from "react"; import { Product, rs } from "@/lib/catalog"; import { useCart } from "./CartProvider";
 // Compact horizontal card for the mobile Shop page.
 export default function CompactPackCard({p}:{p:Product}){const {add}=useCart();const [added,setAdded]=useState(false);const href=`/product/${p.slug}`;const hi=p.id==="egg-12";
- return(<article className={`relative flex gap-3 rounded-2xl bg-white p-3 ${hi?"border-2 border-gold":"border border-beige"}`}>
+ return(<article data-clarity-unmask="true" className={`relative flex gap-3 rounded-2xl bg-white p-3 ${hi?"border-2 border-gold":"border border-beige"}`}>
   {p.badge&&<span className={`absolute -top-2.5 left-3 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${hi?"bg-gold text-ink":"bg-forest text-cream"}`}>{p.badge}</span>}
   <Link href={href} className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-xl bg-white min-[380px]:h-24 min-[380px]:w-24"><Image src={p.image} alt={p.name} fill sizes="96px" priority={hi} className="object-cover"/></Link>
   <div className="flex min-w-0 flex-1 flex-col justify-center">

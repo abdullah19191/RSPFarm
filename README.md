@@ -23,3 +23,9 @@ Every order shows a flat Rs. 200 delivery at cart and checkout, and the WhatsApp
 - **Microsoft Clarity** (`NEXT_PUBLIC_CLARITY_ID`, free): session recordings and heatmaps. Custom events: ViewContent, AddToCart, InitiateCheckout, Purchase, OrderSentConfirmed, Contact. Custom tags for filtering recordings: `furthest_step` (1 viewed product ... 5 confirmed sent), `added_to_cart`, `product_added`, `checkout_started`, `order_placed`, `order_ref`, `order_value_rs`, `whatsapp_clicked`. Sessions with an order are marked to always be recorded.
 - **Vercel Web Analytics** (`@vercel/analytics`, `<VercelAnalytics/>` in `app/layout.tsx`): turn on in Vercel > project > Analytics. Visitors, pages, referrers, devices on every plan. Custom events (Add to Cart, Checkout Started, Order Placed, Order Sent Confirmed, WhatsApp Click) show under Events on the Pro plan only. `.npmrc` sets `legacy-peer-deps` because the package lists optional Svelte/Vue peers that clash with this project's Vite version; they are never installed or used.
 Base code is in `app/layout.tsx`; events are in `lib/track.ts`.
+
+## Order backup (Google Sheet + email)
+Every order is sent to your Google Sheet and emailed to you the moment the customer taps "Place order", before WhatsApp opens. Orders are no longer lost when a customer doesn't press Send. Setup: `docs/google-sheet-orders.gs` (steps at the top of the file), then set `ORDER_WEBHOOK_URL` and `ORDER_WEBHOOK_SECRET` in Vercel. If the sheet is unreachable, ordering still works.
+
+## Clarity masking
+Product names, prices, cart and order totals are marked `data-clarity-unmask` so they show in recordings. The checkout form is marked `data-clarity-mask`, so what customers type is never recorded.
