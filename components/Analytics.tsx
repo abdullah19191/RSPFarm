@@ -1,8 +1,7 @@
 "use client";
-// Records page changes and WhatsApp clicks, and loads Vercel Web Analytics.
+// Records page changes and WhatsApp clicks.
 // The Meta Pixel and Microsoft Clarity base code is in app/layout.tsx (NEXT_PUBLIC_META_PIXEL_ID, NEXT_PUBLIC_CLARITY_ID).
-// Vercel Web Analytics: turn it on in the Vercel project (Analytics tab); the script below then starts counting.
-import Script from "next/script";
+// Vercel Web Analytics is the <VercelAnalytics/> component in app/layout.tsx.
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { trackWhatsAppClick } from "@/lib/track";
@@ -31,14 +30,5 @@ export default function Analytics() {
     return () => document.removeEventListener("click", onClick, true);
   }, []);
 
-  return (
-    <>
-      {process.env.NODE_ENV === "production" && (
-        <>
-          <Script id="vercel-insights-queue" strategy="afterInteractive">{`window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};`}</Script>
-          <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />
-        </>
-      )}
-    </>
-  );
+  return null;
 }

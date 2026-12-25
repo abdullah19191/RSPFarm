@@ -1,6 +1,7 @@
-// Visitor activity tracking. Sends each event to Meta Pixel and Microsoft Clarity when they are set up
-// (NEXT_PUBLIC_META_PIXEL_ID / NEXT_PUBLIC_CLARITY_ID in Vercel). With neither set, nothing is sent.
+// Visitor activity tracking. Sends each event to Vercel Web Analytics, and to Meta Pixel and Microsoft Clarity when they are set up
+// (NEXT_PUBLIC_META_PIXEL_ID / NEXT_PUBLIC_CLARITY_ID in Vercel).
 import { byId } from "./catalog";
+import { track as vercelTrack } from "@vercel/analytics";
 
 declare global { interface Window { fbq?: (...a: any[]) => void; clarity?: (...a: any[]) => void } }
 
@@ -9,8 +10,24 @@ const CURRENCY = "PKR";
 
 export function track(event: string, params?: Params, opts?: { custom?: boolean; eventID?: string }) {
   if (typeof window === "undefined") return;
+  toVercel(event, params);
   try { window.fbq?.(opts?.custom ? "trackCustom" : "track", event, params, opts?.eventID ? { eventID: opts.eventID } : undefined); } catch {}
   try { window.clarity?.("event", event); } catch {}
+}
+
+// Vercel Web Analytics custom events (shown in Vercel > Analytics > Events; needs the Pro plan, ignored on Hobby).
+// Product views are already counted as page views (/product/...), so they are not sent again here.
+const NAMES: Record<string, string> = { AddToCart: "Add to Cart", InitiateCheckout: "Checkout Started", Purchase: "Order Placed", OrderSentConfirmed: "Order Sent Confirmed", Contact: "WhatsApp Click" };
+function toVercel(event: string, params?: Params) {
+  if (!NAMES[event]) return;
+  const flat: Record<string, string | number> = {};
+  const name = params?.content_name, value = params?.value, items = params?.num_items, ids = params?.content_ids, ref = params?.order_id;
+  if (typeof name === "string") flat.product = name.slice(0, 200);
+  if (Array.isArray(ids)) flat.items = ids.join(", ").slice(0, 200);
+  if (typeof value === "number") flat.value_rs = value;
+  if (typeof items === "number") flat.quantity = items;
+  if (typeof ref === "string") flat.order_ref = ref;
+  try { vercelTrack(NAMES[event], flat); } catch {}
 }
 
 const productParams = (id: string, qty = 1) => {
