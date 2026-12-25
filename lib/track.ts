@@ -12,7 +12,23 @@ export function track(event: string, params?: Params, opts?: { custom?: boolean;
   if (typeof window === "undefined") return;
   toVercel(event, params);
   try { window.fbq?.(opts?.custom ? "trackCustom" : "track", event, params, opts?.eventID ? { eventID: opts.eventID } : undefined); } catch {}
-  try { window.clarity?.("event", event); } catch {}
+  try { window.clarity?.("event", event); clarityTags(event, params); } catch {}
+}
+
+// Clarity custom tags: let you filter recordings in Clarity (Filters > Custom tags) by what the visitor did.
+const STEP: Record<string, [string, number]> = { ViewContent: ["1 viewed product", 1], AddToCart: ["2 added to cart", 2], InitiateCheckout: ["3 started checkout", 3], Purchase: ["4 order sent to WhatsApp", 4], OrderSentConfirmed: ["5 confirmed sent", 5] };
+// Remembered for the browser tab's session, so a page reload never lowers the step already reached.
+function clarityTags(event: string, params?: Params) {
+  const c = window.clarity; if (!c) return;
+  const step = STEP[event];
+  if (step) {
+    let furthest = 0; try { furthest = Number(sessionStorage.getItem("rs-furthest-step")) || 0; } catch {}
+    if (step[1] > furthest) { try { sessionStorage.setItem("rs-furthest-step", String(step[1])); } catch {} c("set", "furthest_step", step[0]); }
+  }
+  if (event === "AddToCart") { c("set", "added_to_cart", "yes"); if (typeof params?.content_name === "string") c("set", "product_added", params.content_name); }
+  if (event === "InitiateCheckout") c("set", "checkout_started", "yes");
+  if (event === "Purchase") { c("set", "order_placed", "yes"); if (typeof params?.order_id === "string") c("set", "order_ref", params.order_id); if (typeof params?.value === "number") c("set", "order_value_rs", String(params.value)); c("upgrade", "order placed"); }
+  if (event === "Contact") c("set", "whatsapp_clicked", "yes");
 }
 
 // Vercel Web Analytics custom events (shown in Vercel > Analytics > Events; needs the Pro plan, ignored on Hobby).
