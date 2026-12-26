@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest"; import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import CartProvider, { useCart } from "@/components/CartProvider"; import Header from "@/components/Header"; import BottomBar from "@/components/BottomBar"; import WhyDifferent from "@/components/WhyDifferent";
-import Checkout from "@/app/checkout/page"; import Sent from "@/app/order-sent/page";
+import Checkout from "@/app/checkout/page"; import Reviews from "@/components/Reviews"; import CartPage from "@/app/cart/page"; import Sent from "@/app/order-sent/page";
 const g=globalThis as any; const cart=(l:any[])=>localStorage.setItem("rs-cart",JSON.stringify(l)); const app=(ui:any)=><CartProvider>{ui}</CartProvider>;
 const nbsp=(s:string|null)=>(s||"").replace(/\u00a0/g," ");
 
@@ -74,4 +74,19 @@ describe("Visitor tracking events",()=>{
   expect(f).toHaveBeenCalledWith("track","Purchase",expect.objectContaining({value:1948,order_id:"RS-X",currency:"PKR"}),{eventID:"RS-X"});
   expect(f.mock.calls.filter((c:any)=>c[1]==="InitiateCheckout").length).toBe(1); delete (window as any).fbq;});
  it("no tracking scripts or errors when nothing is set up",async()=>{cart([{id:"egg-6",qty:1}]); delete (window as any).fbq; render(app(<Checkout/>)); expect(await screen.findByText("Checkout")).toBeTruthy();});
+});
+
+describe("Trust: reviews, Cash on Delivery note, WhatsApp option",()=>{
+ it("shop reviews show the three customer reviews",()=>{render(<Reviews/>); expect(screen.getByText("What our customers say")).toBeTruthy(); const q=document.querySelectorAll("blockquote"); expect(q.length).toBe(3);
+  expect(q[0].textContent).toContain("2 more trays"); expect(q[1].textContent).toContain("much better than white eggs"); expect(q[2].textContent).toContain("strong mixed feed"); expect(document.body.textContent).not.toMatch(/\u2014/);});
+ it("cart shows the Cash on Delivery line under the total and a WhatsApp question link",async()=>{cart([{id:"egg-12",qty:1}]); const {container}=render(app(<CartPage/>)); await screen.findByText("Your cart");
+  expect(screen.getByText("Cash on Delivery. No advance payment.")).toBeTruthy(); expect(nbsp(container.textContent)).toContain("Total: Rs. 1,349");
+  const a=screen.getByText("Ask us on WhatsApp"); expect(a.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/923314497788\?text=/);});
+ it("checkout shows the no-advance note above the form and a WhatsApp order link with the cart and total",async()=>{cart([{id:"egg-12",qty:1},{id:"egg-6",qty:2}]); const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout");
+  const note=screen.getByText("No advance payment. Cash on Delivery."); expect(note.compareDocumentPosition(container.querySelector("input[name=name]")!)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const a=screen.getByText("Send your order on WhatsApp"); const msg=decodeURIComponent(a.getAttribute("href")!.split("text=")[1]);
+  expect(msg).toContain("12 Desi Eggs x 1"); expect(msg).toContain("6 Desi Eggs x 2"); expect(nbsp(msg)).toContain("Total with delivery: Rs. 2,547 (Cash on Delivery)");
+  expect(container.querySelectorAll("button[type=submit]").length).toBe(1);});
+ it("tapping the checkout WhatsApp link is tracked as a Contact event",async()=>{const f=vi.fn(); (window as any).fbq=f; cart([{id:"egg-6",qty:1}]); render(app(<Checkout/>)); await screen.findByText("Checkout");
+  fireEvent.click(screen.getByText("Send your order on WhatsApp")); expect(f.mock.calls.some((c:any[])=>c[1]==="Contact"&&c[2]?.content_name==="checkout_order_on_whatsapp")).toBe(true); delete (window as any).fbq;});
 });
