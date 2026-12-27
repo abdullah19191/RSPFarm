@@ -13,3 +13,8 @@ button:not(:disabled):hover,a.rounded-full:hover{transform:translateY(-1px)}
 
 body{overflow-x:clip}
 input,select,textarea{font-size:16px;scroll-margin-block:8rem} /* stops iOS zoom-on-focus; keeps focused fields clear of the keyboard */
+
+/* "Order now" on the Shop page: the 12-egg card glows twice so the customer sees where to tap. */
+@keyframes pickglow{0%,100%{box-shadow:0 0 0 0 rgba(198,154,69,0)}50%{box-shadow:0 0 0 6px rgba(198,154,69,.55),0 10px 28px rgba(36,75,53,.18)}}
+.pick-glow{animation:pickglow 1.5s ease-in-out 2}
+@media (prefers-reduced-motion:reduce){.pick-glow{animation:none!important;box-shadow:0 0 0 4px rgba(198,154,69,.7)}}

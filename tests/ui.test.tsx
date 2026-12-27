@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest"; import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import CartProvider, { useCart } from "@/components/CartProvider"; import Header from "@/components/Header"; import BottomBar from "@/components/BottomBar"; import WhyDifferent from "@/components/WhyDifferent";
-import Checkout from "@/app/checkout/page"; import Analytics from "@/components/Analytics"; import Shop from "@/app/shop/page"; import Reviews from "@/components/Reviews"; import CartPage from "@/app/cart/page"; import Sent from "@/app/order-sent/page";
+import Checkout from "@/app/checkout/page"; import Analytics from "@/components/Analytics"; import Shop from "@/app/shop/page"; import { PICK_HINT } from "@/components/PickHint"; import Reviews from "@/components/Reviews"; import CartPage from "@/app/cart/page"; import Sent from "@/app/order-sent/page";
 const g=globalThis as any; const cart=(l:any[])=>localStorage.setItem("rs-cart",JSON.stringify(l)); const app=(ui:any)=><CartProvider>{ui}</CartProvider>;
 const nbsp=(s:string|null)=>(s||"").replace(/\u00a0/g," ");
 
@@ -15,7 +15,7 @@ describe("Issue 6: mobile menu",()=>{
 });
 describe("Issue 3: mobile bottom bar",()=>{
  it("empty cart: one full-width Order now button to the egg packs, no WhatsApp",async()=>{const {container}=render(app(<BottomBar/>)); const a=(await screen.findByText("Order now")).closest("a")!;
-  expect(a.getAttribute("href")).toBe("/shop#eggs"); expect(a.textContent).toContain("Free delivery on 12 and 30 eggs"); expect(container.querySelectorAll("a").length).toBe(1); expect(container.innerHTML).not.toContain("wa.me"); expect(container.firstElementChild!.className).toContain("md:hidden");});
+  expect(a.getAttribute("href")).toBe("/shop?pick=1"); expect(a.hasAttribute("data-pick-pack")).toBe(true); expect(a.textContent).toContain("Free delivery on 12 and 30 eggs"); expect(container.querySelectorAll("a").length).toBe(1); expect(container.innerHTML).not.toContain("wa.me"); expect(container.firstElementChild!.className).toContain("md:hidden");});
  it("with items: one full-width Checkout button straight to the form (nowrap, price intact), no WhatsApp",async()=>{cart([{id:"egg-12",qty:1},{id:"egg-6",qty:1}]); const {container}=render(app(<BottomBar/>)); await screen.findByText(/items/);
   const links=[...container.querySelectorAll("a")]; expect(links.length).toBe(1); expect(nbsp(links[0].textContent)).toBe("Checkout · 2 items · Rs. 1,948"); expect(links[0].getAttribute("href")).toBe("/checkout"); expect(links[0].className).toContain("whitespace-nowrap");
   expect(links[0].textContent).toContain("Rs.\u00a01,948"); expect(container.innerHTML).not.toContain("wa.me");});
@@ -104,7 +104,17 @@ describe("Trust: reviews, Cash on Delivery note, WhatsApp option",()=>{
   expect(fb.mock.calls.filter((c:any[])=>c[1]==="Contact").length).toBe(1);
   fireEvent.click(a); expect(f.mock.calls.filter((c:any[])=>c[0]==="/api/whatsapp-tap").length).toBe(1); expect(decodeURIComponent(a.href).match(/Ref: WA-/g)!.length).toBe(1); delete (window as any).fbq;});
  it("WhatsApp taps on the order-sent page are not saved again (the form already saved that order)",async()=>{const f=vi.fn().mockResolvedValue({ok:true}); vi.stubGlobal("fetch",f); g.__path="/order-sent";
-  Object.defineProperty(window,"location",{value:{...window.location,pathname:"/order-sent"},configurable:true});
+  const realLoc=Object.getOwnPropertyDescriptor(window,"location")!; Object.defineProperty(window,"location",{value:{...window.location,pathname:"/order-sent"},configurable:true});
   render(<><Analytics/><a href="https://wa.me/923314497788?text=hi">WA</a></>); const a=screen.getByText("WA"); a.addEventListener("click",e=>e.preventDefault()); fireEvent.click(a);
-  expect(f.mock.calls.filter((c:any[])=>c[0]==="/api/whatsapp-tap").length).toBe(0);});
+  expect(f.mock.calls.filter((c:any[])=>c[0]==="/api/whatsapp-tap").length).toBe(0); Object.defineProperty(window,"location",realLoc);});
+});
+describe("Order now feedback on the Shop page",()=>{
+ it("bottom bar Order now on /shop: no navigation, hint shown, 12-egg card glows, hint hides after 3 s",async()=>{vi.useFakeTimers({shouldAdvanceTime:true}); g.__path="/shop"; const {container}=render(app(<><Shop/><BottomBar/></>));
+  const btn=(await screen.findByText("Order now",{selector:"span.text-base"})).closest("a")!; expect(btn.getAttribute("href")).toBe("/shop?pick=1");
+  expect(fireEvent.click(btn)).toBe(false); // false = navigation was prevented
+  expect(screen.getByRole("status").textContent).toBe(PICK_HINT); expect(container.querySelector('#eggs [data-pack-card="egg-12"].pick-glow')).toBeTruthy();
+  vi.advanceTimersByTime(3100); await waitFor(()=>expect(screen.getByRole("status").textContent).toBe("")); vi.useRealTimers();});
+ it("top banner Order now gives the same hint",async()=>{render(app(<Shop/>)); const b=screen.getByText("Free delivery on 12 eggs and 30-egg tray").closest("a")!; fireEvent.click(b); expect(screen.getByRole("status").textContent).toBe(PICK_HINT);});
+ it("other pages: Order now links to /shop?pick=1, which shows the hint on arrival and tidies the address",async()=>{window.history.replaceState(null,"","/shop?pick=1"); render(app(<Shop/>));
+  await waitFor(()=>expect(screen.getByRole("status").textContent).toBe(PICK_HINT)); expect(window.location.search).toBe("");});
 });
