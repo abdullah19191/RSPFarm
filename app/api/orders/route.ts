@@ -24,9 +24,9 @@ export async function POST(req:Request){
  const {text}=buildOrder({ref,name:d.name,phone:d.phone,whatsapp:d.whatsapp||d.phone,email:d.email||undefined,area:d.area,address:d.address,landmark:d.landmark,instructions:d.instructions,
   deliveryDay:hasPlan?d.deliveryDay:undefined,items:priced.items,subtotal:priced.subtotal,delivery:priced.delivery,total:priced.total});
  const waUrl=`https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
- await notifyOrder({ref,createdAt:new Date().toLocaleString("en-PK",{timeZone:"Asia/Karachi"}),type:hasPlan?"Weekly plan":"One-time order",
+ const saved=await notifyOrder({ref,createdAt:new Date().toLocaleString("en-PK",{timeZone:"Asia/Karachi"}),type:hasPlan?"Weekly plan":"One-time order",
   name:d.name,phone:d.phone,whatsapp:d.whatsapp||d.phone,email:d.email||undefined,area:d.area,address:d.address,landmark:d.landmark,instructions:d.instructions,
   deliveryDay:hasPlan?d.deliveryDay:undefined,items:priced.items.map(i=>`${i.name} x ${i.qty} = Rs. ${i.line_rs.toLocaleString("en-PK")}`).join("\n"),
   subtotal:priced.subtotal,delivery:priced.delivery,total:priced.total,message:text,waUrl});
- return NextResponse.json({ref,channel:"whatsapp",subtotal:priced.subtotal,delivery:priced.delivery,total:priced.total,message:text,waUrl});
+ return NextResponse.json({ref,saved,channel:"whatsapp",subtotal:priced.subtotal,delivery:priced.delivery,total:priced.total,message:text,waUrl});
 }

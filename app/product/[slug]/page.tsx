@@ -13,5 +13,5 @@ export default function Page({params}:{params:{slug:string}}){const p=bySlug(par
    <p className="mt-2 text-sm">{purchasable(p)?"Available":"Not yet available to order"}</p>
    {sub&&<p className="mt-4 rounded-lg bg-beige p-4 text-sm">Delivered weekly. Pay cash at each delivery. There is no automatic billing or renewal. We confirm your delivery day on WhatsApp.</p>}
    <AddBox id={p.id} ok={purchasable(p)} plan={sub}/>
-   <a href={waLink(`Assalam o Alaikum, I have a question about: ${p.name}`)} className="mt-3 inline-block underline">Ask about this on WhatsApp</a></div></div>
+   <a href={waLink(`Assalam o Alaikum, I have a question about: ${p.name}`)} data-wa-source="Product: Ask about this on WhatsApp" className="mt-3 inline-block underline">Questions? Ask about this on WhatsApp</a></div></div>
   <h2 className="font-display text-2xl text-forest mt-16">You may also like</h2><div className="mt-6 grid gap-6 sm:grid-cols-3">{PRODUCTS.filter(x=>x.id!==p.id&&purchasable(x)).slice(0,3).map(x=><ProductCard key={x.id} p={x}/>)}</div></div>);}
