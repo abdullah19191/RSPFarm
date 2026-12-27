@@ -5,6 +5,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { trackWhatsAppClick } from "@/lib/track";
+import { handleWhatsAppTap } from "@/lib/waTap";
 
 
 export default function Analytics() {
@@ -17,14 +18,16 @@ export default function Analytics() {
     try { window.fbq?.("track", "PageView"); } catch {}
   }, [path]);
 
-  // Any click on a wa.me link (floating button, footer, "Ask about this") counts as a WhatsApp contact.
+  // Any click on a wa.me link (floating button, footer, "Ask about this") counts as a WhatsApp contact and is saved to the Sheet.
   // Clicks on the order-sent page are the order itself, which is tracked separately.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement | null)?.closest?.("a");
       if (!a || !a.href.startsWith("https://wa.me/")) return;
       if (window.location.pathname.startsWith("/order-sent")) return;
-      trackWhatsAppClick(a.getAttribute("aria-label") || a.textContent?.trim() || window.location.pathname);
+      const source = a.dataset.waSource || a.getAttribute("aria-label") || a.textContent?.trim() || window.location.pathname;
+      handleWhatsAppTap(a as HTMLAnchorElement, source); // saves it to the Google Sheet + email and adds a ref to the message
+      trackWhatsAppClick(source);
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);

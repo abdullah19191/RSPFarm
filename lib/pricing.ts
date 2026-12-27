@@ -1,8 +1,13 @@
-import { byId, purchasable, DELIVERY_FEE_RS } from "./catalog";
+import { byId, purchasable, DELIVERY_FEE_RS, SMALL_PACK_DELIVERY_RS } from "./catalog";
 export type Line = { id:string; qty:number };
+// Delivery rules (Dec 2026):
+// - 12-egg pack and 30-egg tray: delivery included in the price, so the order is free to deliver.
+// - Weekly Tray plan: DELIVERY_FEE_RS (Rs 200) per delivery. Weekly Dozen: free.
+// - An order of only 6-egg packs (optionally with the Weekly Dozen): Rs 150.
 export function deliveryFor(ids:string[]):number{
-  if(ids.length&&ids.every(i=>byId(i)?.freeDelivery)) return 0; // Weekly Dozen only: free delivery
-  return DELIVERY_FEE_RS; // flat Rs 200 everywhere in Karachi
+  if(ids.includes("plan-tray")) return DELIVERY_FEE_RS;
+  if(ids.length&&(ids.every(i=>byId(i)?.freeDelivery)||ids.some(i=>byId(i)?.category==="eggs"&&byId(i)?.freeDelivery))) return 0;
+  return SMALL_PACK_DELIVERY_RS;
 }
 export function priceOrder(lines:Line[]){
   const items=[]; const seen=new Set<string>(); let subtotal=0, subs=0, once=0;
