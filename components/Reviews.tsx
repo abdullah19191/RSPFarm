@@ -1,8 +1,8 @@
 // Real customer feedback with names and areas, supplied by the owner (Dec 2026). Wording lightly tidied for spelling only. Add new reviews to this list.
 const REVIEWS = [
-  { name: "Luqman Sahaab", area: "North Karachi", text: "I ordered for the first time and was impressed by the authentic desi egg taste. Even my maid tried them and approved. I have ordered 2 more trays." },
-  { name: "Ayesha", area: "Nazimabad", text: "Really like the egg quality, much better than white eggs. Will order again." },
-  { name: "Ali Zubair", area: "Federal B Area", text: "I like the authenticity. The seller explained, behind the scenes, the strong mixed feed given to the hens, and it shows in the quality of the eggs." },
+  { name: "Syed Arshad", area: "North Karachi", text: "I ordered for the first time and was impressed by the authentic desi egg taste. Even my maid tried them and approved. I have ordered 2 more trays." },
+  { name: "Ayesha", area: "Gulistan-e-Johar", text: "Really like the egg quality, much better than white eggs. Will order again." },
+  { name: "Muavia Zain", area: "Surjani Town", text: "I like the authenticity. The seller explained, behind the scenes, the strong mixed feed given to the hens, and it shows in the quality of the eggs." },
 ];
 
 export default function Reviews() {

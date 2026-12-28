@@ -119,7 +119,7 @@ describe("Order now feedback on the Shop page",()=>{
   await waitFor(()=>expect(screen.getByRole("status").textContent).toBe(PICK_HINT)); expect(window.location.search).toBe("");});
 });
 describe("First-customer update",()=>{
- it("reviews show the customers' names and areas",()=>{render(<Reviews/>); for(const t of ["Luqman Sahaab",", North Karachi","Ayesha",", Nazimabad","Ali Zubair",", Federal B Area"]) expect(document.body.textContent).toContain(t); expect(document.body.textContent).not.toContain("Customer, Karachi");});
+ it("reviews show the customers' names and areas",()=>{render(<Reviews/>); for(const t of ["Syed Arshad",", North Karachi","Ayesha",", Gulistan-e-Johar","Muavia Zain",", Surjani Town"]) expect(document.body.textContent).toContain(t); expect(document.body.textContent).not.toContain("Customer, Karachi");});
  it("Shop shows ad prices, the replacement promise, the farm video section and weekly plans after the packs",()=>{render(app(<Shop/>)); const t=nbsp(document.body.textContent);
   for(const x of ["Rs. 599","Rs. 1,149","Rs. 2,199","Not happy with your eggs? Tell us at delivery and we will replace them.","See our farm","Pause or cancel anytime"]) expect(t).toContain(x);
   expect(screen.getByText("Egg packs").compareDocumentPosition(screen.getByText("Weekly home plans"))&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
