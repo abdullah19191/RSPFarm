@@ -1,10 +1,9 @@
 import { waLink } from "@/lib/catalog";
 
-// Real customer feedback, sent to the farm as WhatsApp voice notes and written out as text (Dec 2026).
+// Real customer feedback (Dec 2026), written out as text.
 // To add a review: add an entry below. Optional:
 //   audio: "/reviews/name.m4a"  (put the customer's voice note in public/reviews/, ONLY with their permission)
-//   received: "Dec 2026"        (month the voice note was received)
-type Review = { name: string; area: string; text: string; audio?: string; received?: string };
+type Review = { name: string; area: string; text: string; audio?: string };
 const REVIEWS: Review[] = [
   { name: "Syed Arshad", area: "North Karachi", text: "I ordered for the first time and was impressed by the authentic desi egg taste. Even my maid tried them and approved. I have ordered 2 more trays." },
   { name: "Ayesha", area: "Gulistan-e-Johar", text: "Really like the egg quality, much better than white eggs. Will order again." },
@@ -14,20 +13,12 @@ const REVIEWS: Review[] = [
 const AVATAR = ["bg-forest", "bg-gold", "bg-[#7A5C3E]"];
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
-function Mic() {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="currentColor">
-      <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z" />
-    </svg>
-  );
-}
-
 export default function Reviews() {
   return (
     <section id="reviews" aria-labelledby="reviews-title" className="mt-10 scroll-mt-24" data-clarity-unmask="true">
       <h2 id="reviews-title" className="font-display text-xl text-forest md:text-3xl">What our customers say</h2>
       <p className="mt-1 text-sm text-ink/80 md:text-base">
-        Our customers sent us these as WhatsApp voice notes after trying our eggs. We wrote them out here as text.
+        Feedback from customers who ordered our desi eggs.
       </p>
       <ul className="mt-4 grid gap-3 md:mt-6 md:grid-cols-3 md:gap-6">
         {REVIEWS.map((r, i) => (
@@ -48,10 +39,6 @@ export default function Reviews() {
               {r.audio && (
                 <audio controls preload="none" src={r.audio} className="mt-2 h-9 w-full" aria-label={`Voice note from ${r.name}`} />
               )}
-              <p className="mt-2 flex items-center gap-1.5 text-xs text-ink/60">
-                <Mic />
-                <span>WhatsApp voice note{r.received ? `, ${r.received}` : ""}, written as text</span>
-              </p>
             </figure>
           </li>
         ))}
