@@ -9,10 +9,11 @@ export const SMALL_PACK_DELIVERY_RS = 150;
 export const GUARANTEE = "Not happy with your eggs? Tell us at delivery and we will replace them.";
 export const PHONE_DISPLAY = "0331-4497788";
 export const waLink = (t="Assalam o Alaikum, I would like to order from R&S Poultry Family Farm.") => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
-// Weekly delivery days: ONE setting. Set NEXT_PUBLIC_DELIVERY_DAYS to the days you really deliver, e.g. "Tuesday,Friday".
-// Empty = weekly plans ask the customer to contact you on WhatsApp (no days are assumed).
+// Weekly delivery days: Thursday and Sunday. To change them later, edit DEFAULT_DAYS here,
+// or set NEXT_PUBLIC_DELIVERY_DAYS in Vercel (e.g. "Tuesday,Friday"), which overrides this.
+const DEFAULT_DAYS="Thursday,Sunday";
 const WEEK=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-export const DELIVERY_DAYS:string[]=Array.from(new Set((process.env.NEXT_PUBLIC_DELIVERY_DAYS||"").split(",").map(x=>x.trim().toLowerCase())
+export const DELIVERY_DAYS:string[]=Array.from(new Set((process.env.NEXT_PUBLIC_DELIVERY_DAYS||DEFAULT_DAYS).split(",").map(x=>x.trim().toLowerCase())
  .map(x=>WEEK.find(d=>d.toLowerCase()===x||d.slice(0,3).toLowerCase()===x)).filter(Boolean))) as string[];
 // Source of truth for prices. The server recalculates every order from here, never from the browser.
 // The 15-egg tray is left out until its price is confirmed.
