@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link"; import { useEffect, useRef } from "react"; import { usePathname } from "next/navigation"; import { useCart } from "./CartProvider";
+import Link from "next/link"; import { useEffect, useRef } from "react"; import { usePathname } from "next/navigation"; import { useCart } from "./CartProvider"; import { PHONE_DISPLAY, DELIVERY_DAYS } from "@/lib/catalog";
 const nav=[["/","Home"],["/shop","Shop"],["/subscriptions","Subscription Plans"],["/#farm","Our Farm"],["/#contact","Contact"]];
 export default function Header(){const {count}=useCart();
  const menu=useRef<HTMLDetailsElement>(null); const path=usePathname(); const close=()=>{menu.current?.removeAttribute("open");};
@@ -11,6 +11,7 @@ export default function Header(){const {count}=useCart();
   return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",esc);};},[]);
  return(
 <header data-clarity-unmask="true" className="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b border-beige">
+ <a href="tel:+923314497788" className="block bg-forest py-1 text-center text-xs font-medium text-cream">Call or WhatsApp: {PHONE_DISPLAY}{DELIVERY_DAYS.length>0&&<> · Delivery {DELIVERY_DAYS.map(d=>d.slice(0,3)).join(" & ")}</>}</a>
  <div className="mx-auto max-w-6xl flex items-center justify-between px-4 h-14 md:h-16">
   <Link href="/" className="font-display text-xl text-forest leading-none">R&amp;S Poultry<span className="block text-[11px] tracking-wide text-gold font-body">Family Farm</span></Link>
   <nav className="hidden md:flex gap-6 text-sm">{nav.map(([h,l])=><Link key={l} href={h} className="hover:text-forest">{l}</Link>)}</nav>
