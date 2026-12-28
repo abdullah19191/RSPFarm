@@ -1,4 +1,4 @@
-import Link from "next/link"; import WhyDifferent from "@/components/WhyDifferent"; import Reviews from "@/components/Reviews"; import PickHint from "@/components/PickHint"; import PlanStrip from "@/components/PlanStrip"; import FarmVideo from "@/components/FarmVideo"; import { GUARANTEE } from "@/lib/catalog"; import ProductCard from "@/components/ProductCard"; import CompactPackCard from "@/components/CompactPackCard"; import { PRODUCTS } from "@/lib/catalog"; export const metadata={title:"Shop"};
+import Link from "next/link"; import WhyDifferent from "@/components/WhyDifferent"; import Reviews, { ReviewsTeaser } from "@/components/Reviews"; import PickHint from "@/components/PickHint"; import PlanStrip from "@/components/PlanStrip"; import FarmVideo from "@/components/FarmVideo"; import { GUARANTEE } from "@/lib/catalog"; import ProductCard from "@/components/ProductCard"; import CompactPackCard from "@/components/CompactPackCard"; import { PRODUCTS } from "@/lib/catalog"; export const metadata={title:"Shop"};
 const chips=["Free-roaming desi hens","No antibiotics or hormones","Collected daily","Cash on Delivery","Karachi delivery"];
 const packs=["egg-12","egg-6","egg-30"].map(id=>PRODUCTS.find(p=>p.id===id)!);
 export default function Shop(){return(<div className="mx-auto max-w-6xl px-4 pb-10 pt-3 md:py-10">
@@ -7,6 +7,7 @@ export default function Shop(){return(<div className="mx-auto max-w-6xl px-4 pb-
  <h1 className="mt-3 font-display text-2xl text-forest md:mt-8 md:text-4xl">Shop desi eggs</h1>
  <p className="mt-1 text-sm text-ink/80 md:text-base">Straight from our farm in Karachi. Order here in a few taps. Cash on Delivery.</p>
  {GUARANTEE&&<p data-clarity-unmask="true" className="mt-2 text-sm font-semibold text-forest">✓ {GUARANTEE}</p>}
+ <ReviewsTeaser/>
  <section id="eggs" className="mt-4 scroll-mt-20 md:mt-10"><h2 className="font-display text-xl text-forest md:text-3xl">Egg packs</h2>
   <div className="mt-4 space-y-4 md:hidden">{packs.map(p=><CompactPackCard key={p.id} p={p}/>)}</div>
   <div className="mt-6 hidden gap-6 md:grid md:grid-cols-3">{packs.map(p=><ProductCard key={p.id} p={p}/>)}</div></section>
