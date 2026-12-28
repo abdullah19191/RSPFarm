@@ -17,8 +17,8 @@ describe("Issue 3: mobile bottom bar",()=>{
  it("empty cart: one full-width Order now button to the egg packs, no WhatsApp",async()=>{const {container}=render(app(<BottomBar/>)); const a=(await screen.findByText("Order now")).closest("a")!;
   expect(a.getAttribute("href")).toBe("/shop?pick=1"); expect(a.hasAttribute("data-pick-pack")).toBe(true); expect(a.textContent).toContain("Free delivery on 12 and 30 eggs"); expect(container.querySelectorAll("a").length).toBe(1); expect(container.innerHTML).not.toContain("wa.me"); expect(container.firstElementChild!.className).toContain("md:hidden");});
  it("with items: one full-width Checkout button straight to the form (nowrap, price intact), no WhatsApp",async()=>{cart([{id:"egg-12",qty:1},{id:"egg-6",qty:1}]); const {container}=render(app(<BottomBar/>)); await screen.findByText(/items/);
-  const links=[...container.querySelectorAll("a")]; expect(links.length).toBe(1); expect(nbsp(links[0].textContent)).toBe("Checkout · 2 items · Rs. 1,748"); expect(links[0].getAttribute("href")).toBe("/checkout"); expect(links[0].className).toContain("whitespace-nowrap");
-  expect(links[0].textContent).toContain("Rs.\u00a01,748"); expect(container.innerHTML).not.toContain("wa.me");});
+  const links=[...container.querySelectorAll("a")]; expect(links.length).toBe(1); expect(nbsp(links[0].textContent)).toBe("Checkout · 2 items · Rs. 1,598"); expect(links[0].getAttribute("href")).toBe("/checkout"); expect(links[0].className).toContain("whitespace-nowrap");
+  expect(links[0].textContent).toContain("Rs.\u00a01,598"); expect(container.innerHTML).not.toContain("wa.me");});
  it("is hidden on /order-sent",()=>{g.__path="/order-sent"; cart([{id:"egg-6",qty:1}]); const {container}=render(app(<BottomBar/>)); expect(container.innerHTML).toBe("");});
  it("is hidden on /checkout",()=>{g.__path="/checkout"; cart([{id:"egg-6",qty:1}]); const {container}=render(app(<BottomBar/>)); expect(container.innerHTML).toBe("");});
 });
@@ -28,13 +28,13 @@ describe("Issue 4: why our eggs are different",()=>{it("shows the six owner-conf
 describe("Issues 1 and 5: checkout",()=>{
  const fill=(c:HTMLElement)=>{const set=(n:string,v:string)=>fireEvent.change(c.querySelector(`[name=${n}]`)!,{target:{value:v}}); set("name","Test Customer");set("phone","0300 1234567");set("area","Clifton");set("address","Test address, Clifton Block 5");};
  it("one Place order button, exact label and help text, no WhatsApp shortcut, no email option",async()=>{cart([{id:"egg-12",qty:1},{id:"egg-6",qty:2}]); const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout");
-  const subs=container.querySelectorAll("button[type=submit]"); expect(subs.length).toBe(1); expect(nbsp(subs[0].textContent)).toBe("Place order · Rs. 2,347"); expect(container.innerHTML).not.toContain("wa.me");
+  const subs=container.querySelectorAll("button[type=submit]"); expect(subs.length).toBe(1); expect(nbsp(subs[0].textContent)).toBe("Place order · Rs. 2,197"); expect(container.innerHTML).not.toContain("wa.me");
   expect(subs[0].querySelector("span")!.className).toContain("md:hidden"); expect(screen.getByText("Your order is saved as soon as you press Place order. WhatsApp then opens so you can send it to us for quick confirmation.")).toBeTruthy(); expect(document.body.textContent).not.toMatch(/by email|emailed/i);
   expect(screen.getByText("Cash on Delivery")).toBeTruthy();});
  it("mobile summary sits above the form, collapsible, total visible; desktop aside kept",async()=>{cart([{id:"egg-12",qty:1},{id:"egg-6",qty:2}]); const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout");
-  const d=container.querySelector("details")!; const sum=d.querySelector("summary")!; expect(d.className).toContain("md:hidden"); expect(nbsp(sum.textContent)).toContain("Order summary (3 items)"); expect(nbsp(sum.textContent)).toContain("Rs. 2,347");
+  const d=container.querySelector("details")!; const sum=d.querySelector("summary")!; expect(d.className).toContain("md:hidden"); expect(nbsp(sum.textContent)).toContain("Order summary (3 items)"); expect(nbsp(sum.textContent)).toContain("Rs. 2,197");
   expect(d.compareDocumentPosition(container.querySelector("input[name=name]")!)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(d.textContent).toContain("6 Desi Eggs × 2"); expect(d.textContent).toContain("Rs. 1,198"); expect(d.textContent).toContain("Subtotal"); expect(nbsp(d.textContent)).toContain("DeliveryFree"); expect(nbsp(d.textContent)).toContain("TotalRs. 2,347");
+  expect(d.textContent).toContain("6 Desi Eggs × 2"); expect(d.textContent).toContain("Rs. 1,198"); expect(d.textContent).toContain("Subtotal"); expect(nbsp(d.textContent)).toContain("DeliveryFree"); expect(nbsp(d.textContent)).toContain("TotalRs. 2,197");
   const al=container.querySelector("aside")!.classList; expect(al.contains("hidden")&&al.contains("md:block")).toBe(true);});
  it("ordinary order: no delivery-day buttons, no day sent, cart kept, goes to order-sent",async()=>{cart([{id:"egg-30",qty:1}]); const f=vi.fn().mockResolvedValue({ok:true,json:async()=>({ref:"RS-T",waUrl:"https://wa.me/923314497788?text=x",message:"m",total:2199,delivery:null})}); vi.stubGlobal("fetch",f);
   const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout"); expect(screen.queryByText("Tuesday")).toBeNull(); fill(container); fireEvent.submit(container.querySelector("form")!);
@@ -60,25 +60,25 @@ describe("Issue 1: order-sent page",()=>{
   fireEvent.click(screen.getByText("I've sent my order")); await waitFor(()=>expect(JSON.parse(localStorage.getItem("rs-cart")!)).toEqual([]));});
 });
 describe("Delivery: free on 12 and 30 eggs, Rs 150 on 6-egg-only orders",()=>{
- it("12 + 6 eggs: delivery Free, total Rs. 1,748 on the mobile summary and desktop aside",async()=>{cart([{id:"egg-12",qty:1},{id:"egg-6",qty:1}]); const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout");
-  const t=nbsp(container.textContent); expect(t).toContain("Rs. 1,748"); expect(t).not.toMatch(/Rs\. 200|depends on your area|before delivery/i);
-  const a=nbsp(container.querySelector("aside")!.textContent); expect(a).toContain("DeliveryFree"); expect(a).toContain("TotalRs. 1,748");});
+ it("12 + 6 eggs: delivery Free, total Rs. 1,598 on the mobile summary and desktop aside",async()=>{cart([{id:"egg-12",qty:1},{id:"egg-6",qty:1}]); const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout");
+  const t=nbsp(container.textContent); expect(t).toContain("Rs. 1,598"); expect(t).not.toMatch(/Rs\. 200|depends on your area|before delivery/i);
+  const a=nbsp(container.querySelector("aside")!.textContent); expect(a).toContain("DeliveryFree"); expect(a).toContain("TotalRs. 1,598");});
  it("6 eggs only: Rs. 150 delivery, total Rs. 749",async()=>{cart([{id:"egg-6",qty:1}]); const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout");
   const a=nbsp(container.querySelector("aside")!.textContent); expect(a).toContain("DeliveryRs. 150"); expect(a).toContain("TotalRs. 749");});
  it("Weekly Dozen alone keeps free delivery",async()=>{cart([{id:"plan-dozen",qty:1}]); const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout"); expect(nbsp(container.querySelector("aside")!.textContent)).toContain("DeliveryFree");});
  it("Shop shows the free-delivery banner at the top, linking to the egg packs, and new prices",()=>{render(app(<Shop/>)); const b=screen.getByText("Free delivery on 12 eggs and 30-egg tray").closest("a")!;
   expect(b.getAttribute("href")).toBe("#eggs"); expect(b.textContent).toContain("Order now"); expect(b.compareDocumentPosition(screen.getByText("Shop desi eggs"))&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  const t=nbsp(document.body.textContent); expect(t).toContain("Rs. 1,149"); expect(t).toContain("Rs. 2,199"); expect(t).toContain("+ Rs 150 delivery"); expect(t).not.toMatch(/Rs\. 200 anywhere/);});
+  const t=nbsp(document.body.textContent); expect(t).toContain("Rs. 999"); expect(t).toContain("Rs. 2,199"); expect(t).toContain("+ Rs 150 delivery"); expect(t).not.toMatch(/Rs\. 200 anywhere/);});
 });
 describe("Visitor tracking events",()=>{
  const fbq=()=>{const f=vi.fn(); (window as any).fbq=f; return f;};
  it("add to cart sends AddToCart with product and value",async()=>{const f=fbq(); let api:any; const Grab=()=>{api=useCart(); return null;};
   render(<CartProvider><Grab/></CartProvider>); await waitFor(()=>expect(api.ready).toBe(true)); api.add("egg-12",2);
-  expect(f).toHaveBeenCalledWith("track","AddToCart",expect.objectContaining({content_ids:["egg-12"],value:2298,currency:"PKR"}),undefined); delete (window as any).fbq;});
+  expect(f).toHaveBeenCalledWith("track","AddToCart",expect.objectContaining({content_ids:["egg-12"],value:1998,currency:"PKR"}),undefined); delete (window as any).fbq;});
  it("checkout sends InitiateCheckout once and Purchase with the order ref when WhatsApp is prepared",async()=>{const f=fbq(); cart([{id:"egg-12",qty:1},{id:"egg-6",qty:1}]);
   vi.stubGlobal("fetch",vi.fn().mockResolvedValue({ok:true,json:async()=>({ref:"RS-X",waUrl:"u",message:"m",total:1948,delivery:200})}));
   const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout");
-  await waitFor(()=>expect(f).toHaveBeenCalledWith("track","InitiateCheckout",expect.objectContaining({value:1748,num_items:2}),undefined));
+  await waitFor(()=>expect(f).toHaveBeenCalledWith("track","InitiateCheckout",expect.objectContaining({value:1598,num_items:2}),undefined));
   const set=(n:string,v:string)=>fireEvent.change(container.querySelector(`[name=${n}]`)!,{target:{value:v}}); set("name","Test Customer");set("phone","0300 1234567");set("area","Clifton");set("address","Test address, Clifton Block 5");
   fireEvent.submit(container.querySelector("form")!); await waitFor(()=>expect(g.__pushed).toBe("/order-sent"));
   expect(f).toHaveBeenCalledWith("track","Purchase",expect.objectContaining({value:1948,order_id:"RS-X",currency:"PKR"}),{eventID:"RS-X"});
@@ -90,7 +90,7 @@ describe("Trust: reviews, Cash on Delivery note, WhatsApp option",()=>{
  it("shop reviews show the three customer reviews",()=>{render(<Reviews/>); expect(screen.getByText("What our customers say")).toBeTruthy(); const q=document.querySelectorAll("blockquote"); expect(q.length).toBe(3);
   expect(q[0].textContent).toContain("2 more trays"); expect(q[1].textContent).toContain("much better than white eggs"); expect(q[2].textContent).toContain("strong mixed feed"); expect(document.body.textContent).not.toMatch(/\u2014/);});
  it("cart shows the Cash on Delivery line under the total and a WhatsApp question link",async()=>{cart([{id:"egg-12",qty:1}]); const {container}=render(app(<CartPage/>)); await screen.findByText("Your cart");
-  expect(screen.getByText("Cash on Delivery. No advance payment.")).toBeTruthy(); expect(nbsp(container.textContent)).toContain("Total: Rs. 1,149");
+  expect(screen.getByText("Cash on Delivery. No advance payment.")).toBeTruthy(); expect(nbsp(container.textContent)).toContain("Total: Rs. 999");
   const a=screen.getByText("Ask us on WhatsApp"); expect(a.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/923314497788\?text=/);});
  it("checkout shows the no-advance note above the form and has no WhatsApp ordering shortcut",async()=>{cart([{id:"egg-12",qty:1},{id:"egg-6",qty:2}]); const {container}=render(app(<Checkout/>)); await screen.findByText("Checkout");
   const note=screen.getByText("No advance payment. Cash on Delivery."); expect(note.compareDocumentPosition(container.querySelector("input[name=name]")!)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -121,7 +121,7 @@ describe("Order now feedback on the Shop page",()=>{
 describe("First-customer update",()=>{
  it("reviews show the customers' names and areas",()=>{render(<Reviews/>); for(const t of ["Syed Arshad","North Karachi, Karachi","Ayesha","Gulistan-e-Johar, Karachi","Muavia Zain","Surjani Town, Karachi"]) expect(document.body.textContent).toContain(t); expect(document.body.textContent!.toLowerCase()).not.toContain("voice note"); expect(document.querySelectorAll("audio").length).toBe(0); expect(screen.getByRole("link",{name:/Send us your feedback on WhatsApp/}).getAttribute("href")).toContain("wa.me"); expect(document.body.textContent).not.toContain("Customer, Karachi");});
  it("Shop shows ad prices, the replacement promise, the farm video section and weekly plans after the packs",()=>{render(app(<Shop/>)); const t=nbsp(document.body.textContent);
-  for(const x of ["Rs. 599","Rs. 1,149","Rs. 2,199","Not happy with your eggs? Tell us at delivery and we will replace them.","See our farm","Pause or cancel anytime"]) expect(t).toContain(x);
+  for(const x of ["Rs. 599","Rs. 999","Rs. 2,199","Not happy with your eggs? Tell us at delivery and we will replace them.","See our farm","Pause or cancel anytime"]) expect(t).toContain(x);
   expect(screen.getByText("Egg packs").compareDocumentPosition(screen.getByText("Weekly home plans"))&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(t).not.toMatch(/Rs\. 1,349|Rs\. 2,399|Rs\. 200 per delivery/);});
  it("cart: free-delivery message with a 12-pack, the tray suggestion, and the nudge when only 6 eggs",async()=>{cart([{id:"egg-12",qty:1}]); const {unmount}=render(app(<CartPage/>)); await screen.findByText("Your cart");
